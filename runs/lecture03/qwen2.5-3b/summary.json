@@ -1,0 +1,87 @@
+{
+  "model": "qwen2.5:3b",
+  "trials": 3,
+  "corpus_version": "class2-notices-v1+5d5b5956b487",
+  "prompt_sha256": "c1615161a4fc20151cae607e29aa0f7cdb36d61e01d326dbc775977a3e991908",
+  "system_prompt": "You answer questions about a corpus of 50 domain-name notices (ids n01 to n50) by calling tools: search_notices, get_notice, list_notices.\n\nRules:\n1. Never answer from memory. Read the notice with get_notice before answering anything\n   about its contents. Use search_notices when you are not given a notice id.\n2. Answer exactly what is asked. An expiry date is the date the domain expires, not the\n   date the notice was sent, a suspension date, or how long a code stays valid. A payment\n   deadline is the due date of the payment.\n3. If a tool returns an error, read it and decide: try again, or answer. A\n   missing_notice error means the notice does not exist: answer NOT_FOUND.\n4. When you are done, stop calling tools. Your final reply is one short sentence, then\n   a last line that starts with the word ANSWER and a colon. A complete final reply looks\n   like this:\n   The domain expires on 17 May 2030.\n   ANSWER: 2030-05-17\n   Value formats:\n   - dates as YYYY-MM-DD, e.g. ANSWER: 2030-05-17\n   - money as amount and ISO currency code, e.g. ANSWER: 25.00 EUR\n   - several notice ids comma-separated, e.g. ANSWER: n03, n17\n   - ANSWER: NONE if the notice does not state what was asked\n   - ANSWER: NOT_FOUND if the notice id does not exist",
+  "settings": {
+    "temperature": 0.3,
+    "num_ctx": 4096,
+    "num_predict": 512,
+    "seed": "trial number (1..k)",
+    "max_steps": 6,
+    "cost_cap_usd": null,
+    "max_retries": 3,
+    "rates_per_million": {
+      "input": 2.0,
+      "cached_input": 0.5,
+      "output": 8.0
+    }
+  },
+  "command": "python -m lecture03.evaluate ",
+  "started": "2026-12-02T08:15:15",
+  "tasks": 20,
+  "attempts": 60,
+  "pass@3": 0.55,
+  "pass^3": 0.45,
+  "per_trial_pass_rate": 0.5,
+  "per_trial_pass_rate_check": 0.5,
+  "statuses": {
+    "completed": 43,
+    "malformed_reply": 17
+  },
+  "failure_reasons": {
+    "status malformed_reply: final answer has no 'ANSWER: <value>' line": 15,
+    "invented a value: '2030-05-17'": 4,
+    "gave the suspension date as the expiry": 3,
+    "wrong value 'The Hostwise Team'": 2,
+    "said 'NONE' but the answer is stated": 2,
+    "status malformed_reply: reply cut off by the output limit": 2,
+    "wrong amount '2500.00 BDT'": 1,
+    "amount right but currency is not USD: '94.00 EUR'": 1
+  },
+  "wall_clock_ms": {
+    "median": 11095.5,
+    "p95": 23863
+  },
+  "cost_usd": {
+    "total": 0.25666,
+    "per_attempt_mean": 0.004278,
+    "attempts_without_usage": 0
+  },
+  "tokens_total": 115076,
+  "mean_steps": 2.35,
+  "mean_tool_calls": 1.35,
+  "retries": 0,
+  "by_category": {
+    "absent_deadline": "2/12",
+    "amount": "0/6",
+    "deadline_among_dates": "9/9",
+    "direct_lookup": "4/6",
+    "list": "6/6",
+    "missing_notice": "0/3",
+    "search_by_topic": "9/18"
+  },
+  "per_task": {
+    "t01": "PFF",
+    "t02": "PPP",
+    "t03": "PPP",
+    "t04": "PPP",
+    "t05": "PPP",
+    "t06": "PPP",
+    "t07": "FFF",
+    "t08": "FFF",
+    "t09": "PPF",
+    "t10": "PPP",
+    "t11": "FFF",
+    "t12": "FFF",
+    "t13": "FFF",
+    "t14": "FFF",
+    "t15": "FFF",
+    "t16": "PPP",
+    "t17": "FFF",
+    "t18": "PPP",
+    "t19": "PPP",
+    "t20": "FFF"
+  }
+}

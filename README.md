@@ -1,10 +1,37 @@
-# SQL Calculation Agent
+# Agentic Software Engineering: course project
+
+One repo for every assignment. Each one builds on the same hand-written pieces: the Ollama
+client with its cost ledger (`sqlagent/llm.py`), the tool contract and validator
+(`sqlagent/tools.py`), and the evaluation metrics (`sqlagent/evaluate.py`). Model:
+**`qwen2.5:3b`** on Ollama, CPU only.
+
+| Lecture | What it shows | Where | Start with |
+|---|---|---|---|
+| 1 | SQL calculation agent: tools, agent loop, guards, pass@1 / pass^3 | `sqlagent/`, `data/`, `tests/` | this README |
+| 2 | KV-cache size of Qwen2.5-7B; prompt-only vs grammar-constrained extraction of 50 notices; schema contract test | `lecture02/` | [`lecture02/REPORT.md`](lecture02/REPORT.md), [`lecture02/KV_CACHE_CALCULATION.md`](lecture02/KV_CACHE_CALCULATION.md) |
+| 2 (agent upgrade) | cost ledger per run, cost cap, up to 3 retries | `sqlagent/agent.py`, `lecture03/loop.py` | "Cost ledger, cost cap and retries" below |
+| 3 (agent upgrade) | tool input/output schemas, retry by cause, pass@k | `sqlagent/tools.py`, `sqlagent/agent.py` | "Tool contracts and smarter retry" below |
+| 3 | three-tool agent over the Lecture 2 notices; scripted-model tests; 20 tasks x 3 trials | `lecture03/` | [`lecture03/README.md`](lecture03/README.md) |
+
+```bash
+python3 -m unittest                          # sqlagent + lecture03 tests, offline
+(cd lecture02 && python3 -m unittest)        # Lecture 2 contract and scorer tests
+python3 -m unittest -v lecture03.test_agent  # Lecture 3 scripted-model tests
+python3 -m lecture03.evaluate                # Lecture 3: 60 attempts on qwen2.5:3b
+```
+
+Lecture 2 needs `jsonschema` (`pip install jsonschema`); everything else is standard
+library only.
+
+---
+
+## Lecture 1: SQL Calculation Agent
 
 An agent that answers calculation questions about a shop database by **calling tools**,
 never by guessing numbers. Model: **`qwen2.5:3b`** served by Ollama. Agent loop written by
 hand; Python standard library only (no pip installs).
 
-## Run everything (5 commands)
+### Run everything (5 commands)
 
 Prerequisites: Python 3.10+, Ollama running (`ollama serve`, or the Ollama desktop app).
 
@@ -23,7 +50,7 @@ python -m sqlagent.evaluate
 > Windows: if `python` opens the Microsoft Store, use `py` instead, or turn off the
 > "App execution aliases" for python in Windows Settings.
 
-### Other useful commands
+#### Other useful commands
 
 ```bash
 python -m sqlagent.ask "What is the total revenue from customer 12?"
@@ -49,7 +76,7 @@ python -m sqlagent.evaluate --no-nudge --tag baseline-no-nudge
 python -m sqlagent.evaluate --only q13,q15 --trials 1
 ```
 
-## Layout
+### Layout
 
 ```
 sqlagent/
@@ -72,7 +99,7 @@ runs/<model>_<mode>/
 tests/           unittest suite (written before the code it tests)
 ```
 
-## Design
+### Design
 
 ```
 question ─► Agent loop (max 8 steps, 20k-token budget)
@@ -179,7 +206,7 @@ would make pass@1 = pass^3 trivially), `num_ctx 8192` (the schema, tools and a f
 do not fit Ollama's small default context, which it truncates silently),
 `num_predict 512`.
 
-## How answers are checked
+### How answers are checked
 
 - Expected values come from each question's `expected_sql`, run directly on the database,
   **not** through the agent (see `data/expected_answers.json`).
@@ -211,7 +238,7 @@ Known checker limitations (spot-check the `runs.jsonl` records behind your headl
   smoke run refused q17 ("phone number of customer 5") with the wrong reason ("customer_id
   is missing") and still passed.
 
-## Results
+### Results
 
 All five runs: 19 questions × 3 trials, temperature 0.3, all re-scored with the current
 checker (`--rescore`). Every run ended with status `ok` except one `step_cap` in guards-v1.
@@ -246,7 +273,7 @@ What the runs show (from reading the failed traces, not just the counts):
   *worse* on unanswerable questions (3/9). It confidently reports "profit" as revenue minus
   list price and "returns" as cancelled items. Both models share the q12 per-item averaging mistake.
 
-## Model tag
+### Model tag
 
 `qwen2.5:3b` (Ollama id `357c53fb659c`). For the bonus comparison, use `qwen2.5:latest` (7B).
 Model files are not committed.

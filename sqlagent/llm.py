@@ -43,7 +43,10 @@ def parse_response(data):
                 args = json.loads(args)
             except json.JSONDecodeError:
                 args = {"_raw": args}
-        calls.append({"name": fn.get("name", ""), "arguments": args})
+        call = {"name": fn.get("name", ""), "arguments": args}
+        if tc.get("id"):
+            call["id"] = tc["id"]  # newer Ollama versions give each tool call an id
+        calls.append(call)
     return ChatResult(content=msg.get("content") or "", tool_calls=calls,
                       prompt_tokens=int(data.get("prompt_eval_count") or 0),
                       completion_tokens=int(data.get("eval_count") or 0),

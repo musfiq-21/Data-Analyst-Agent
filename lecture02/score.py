@@ -15,7 +15,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "SQL-Calculation-Agent"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # repo root
 from sqlagent.llm import notional_cost  # noqa: E402  (class 1 pricing)
 
 HERE = Path(__file__).resolve().parent

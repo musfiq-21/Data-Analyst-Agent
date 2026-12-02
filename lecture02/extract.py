@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "SQL-Calculation-Agent"))
+sys.path.insert(0, str(HERE.parent))  # repo root: sqlagent/
 from sqlagent.llm import OllamaChat  # noqa: E402  (class 1 wrapper and ledger)
 
 SCHEMA = json.loads((HERE / "schema" / "notice_v1.schema.json").read_text())

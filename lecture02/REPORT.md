@@ -2,19 +2,14 @@
 
 Agentic Software Engineering, Part 1, Class 2. Model for Task 2: **`qwen2.5:3b`** (Ollama 0.40.17,
 id `357c53fb659c`), CPU only. Every call goes through the class 1 wrapper
-(`../SQL-Calculation-Agent/sqlagent/llm.py`), whose ledger now also records `done_reason` and a
+(`sqlagent/llm.py` at the repo root), whose ledger now also records `done_reason` and a
 notional cost.
 
 ## How to run
 
-`extract.py` imports the class 1 wrapper from the sibling folder, so clone both repos side by
-side, with `SQL-Calculation-Agent` on a commit that includes `b6272ee` (wrapper `format` and cost):
-
-```
-AgenticSWE/
-  SQL-Calculation-Agent/     class 1 repo (wrapper + ledger)
-  Week02-Structured-Output/  this repo
-```
+This folder lives inside the course repo; `extract.py` and `score.py` import the class 1
+wrapper from `sqlagent/` at the repo root. Run the commands below from this folder
+(`cd lecture02`).
 
 Needs Python 3.10+, `jsonschema` (`pip install jsonschema`) and Ollama with `qwen2.5:3b`.
 
